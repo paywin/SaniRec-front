@@ -1,0 +1,19 @@
+{
+  "expo": {
+    "name": "SaniRec",
+    "slug": "sanirec",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "plugins": [
+      ["expo-location", {
+        "locationWhenInUsePermission": "Permitir que o SaniRec identifique seu bairro atual."
+      }]
+    ],
+    "android": {
+      "package": "com.sanirec.app"
+    },
+    "ios": {
+      "bundleIdentifier": "com.sanirec.app"
+    }
+  }
+}
