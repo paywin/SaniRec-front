@@ -26,6 +26,10 @@ Se o Expo Go mostrar uma versão antiga após atualizar o projeto, rode `npx exp
 
 No emulador Android, sem arquivo `.env`, o endereço padrão é `http://10.0.2.2:3000`.
 
+## Prévia no navegador
+
+Com o backend rodando, execute `npm run web` na pasta do frontend e abra `http://localhost:8091` no navegador do computador. A prévia encaminha as consultas para o backend na porta 3000. A página aberta diretamente na porta 8081 não encaminha `/api`.
+
 ## Dados e cálculo
 
 A API de [Agregados do IBGE](https://servicodados.ibge.gov.br/api/docs/agregados?versao=3) oferece as tabelas [6803](https://sidra.ibge.gov.br/tabela/6803), [6805](https://sidra.ibge.gov.br/tabela/6805) e [6892](https://sidra.ibge.gov.br/tabela/6892) por município. Para os bairros, o aplicativo usa os arquivos de [Agregados por bairro do Censo 2022](https://ftp.ibge.gov.br/Censos/Censo_Demografico_2022/Agregados_por_Setores_Censitarios/Agregados_por_Bairro_csv/). Os limites vêm da [malha de Pernambuco](https://ftp.ibge.gov.br/Censos/Censo_Demografico_2022/Agregados_por_Setores_Censitarios/malha_com_atributos/bairros/gpkg/UF/PE/PE_bairros_CD2022.gpkg).

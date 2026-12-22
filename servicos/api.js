@@ -27,6 +27,11 @@ async function chamarBackend(caminho, opcoes = {}) {
 }
 
 export function mensagemBackend(erro) {
+  if (Platform.OS === 'web' &&
+    ['localhost', '127.0.0.1'].includes(window.location.hostname) &&
+    window.location.port !== '8091') {
+    return 'Para usar o histórico no navegador, rode npm run web e abra http://localhost:8091.';
+  }
   if (erro?.message?.startsWith('Servidor respondeu HTTP')) return erro.message;
   return `Não foi possível acessar ${enderecoBackend}. Confira se o backend está em execução e o endereço está correto.`;
 }
