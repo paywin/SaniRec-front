@@ -20,17 +20,7 @@ Use Node.js 22.13 ou superior e o aplicativo Expo Go no celular.
 3. Copie `.env.example` para `.env` e troque o endereço pelo IP do computador na rede local, mantendo a porta do backend.
 4. Rode `npm start` e leia o QR code no Expo Go. O celular e o computador precisam estar na mesma rede.
 
-No emulador Android, sem arquivo `.env`, o endereço padrão é `http://10.0.2.2:3000`. No simulador iOS, o padrão é `http://localhost:3000`.
-
-Para abrir a prévia web local, inicie o backend e rode `npm run web`. Abra `http://localhost:8091`. Se o backend usar outra porta, informe-a em `API_PORTA`.
-
-## Estrutura
-
-- `telas/` contém as telas de ranking, detalhes, localização e histórico.
-- `componentes/` contém botões, cartões e seleção de município.
-- `servicos/` contém as consultas ao IBGE, ao backend e a busca por bairro.
-- `dados/bairros.json` contém os dados e limites dos bairros usados no ranking.
-- `scripts/gerar_dados.py` gera o arquivo de dados a partir das fontes oficiais.
+No emulador Android, sem arquivo `.env`, o endereço padrão é `http://10.0.2.2:3000`.
 
 ## Dados e cálculo
 
@@ -43,7 +33,3 @@ O índice do aplicativo é a média simples desses três percentuais. Ele serve 
 A base incluída reúne 311 bairros de 12 municípios com dados e limites disponíveis. Moreno e Ilha de Itamaracá fazem parte da região considerada, mas não aparecem na base usada. Bairros sem dados numéricos ou sem limite correspondente também ficam fora do ranking. A identificação por coordenadas pode variar perto dos limites e depende da precisão do dispositivo.
 
 Para gerar novamente a base, execute `python scripts/gerar_dados.py` na pasta do projeto. O script usa apenas a biblioteca padrão do Python e baixa arquivos do IBGE. As versões dos arquivos estão indicadas no script.
-
-## Localização e privacidade
-
-A permissão solicitada é de uso em primeiro plano. A localização é comparada aos limites no próprio aplicativo. As coordenadas só são enviadas ao backend quando a pessoa toca em **Registrar consulta**. A escolha manual é salva sem coordenadas. Use o backend apenas para demonstração local e evite publicar o banco com registros reais.
