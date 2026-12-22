@@ -13,12 +13,14 @@ Aplicativo simples para consultar o ranking de saneamento dos bairros do Recife 
 
 ## Como executar
 
-Use Node.js 22.13 ou superior e o aplicativo Expo Go no celular.
+O projeto usa Expo SDK 58. Use o Expo Go compatível com SDK 58 e Node.js 22.13 ou superior na linha 22, 24.3 ou superior na linha 24, ou 26 ou superior.
 
 1. Instale as dependências com `npm install`.
 2. Inicie o [backend](https://github.com/paywin/SaniRec-Back) seguindo o README dele.
 3. Copie `.env.example` para `.env` e troque o endereço pelo IP do computador na rede local, mantendo a porta do backend.
 4. Rode `npm start` e leia o QR code no Expo Go. O celular e o computador precisam estar na mesma rede.
+
+Se o Expo Go mostrar uma versão antiga após atualizar o projeto, rode `npx expo start -c`.
 
 No emulador Android, sem arquivo `.env`, o endereço padrão é `http://10.0.2.2:3000`.
 
