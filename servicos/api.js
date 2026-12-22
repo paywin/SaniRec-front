@@ -1,18 +1,42 @@
 import { Platform } from 'react-native';
+import Constants from 'expo-constants';
 
-const endereco = Platform.OS === 'web'
+// No Expo Go em rede local, o host do Expo costuma ser o IP do computador.
+const host = Constants.expoConfig?.hostUri?.match(/^(?:[a-z]+:\/\/)?([^/:]+)/i)?.[1];
+const hostLocal = host && /^\d+\.\d+\.\d+\.\d+$/.test(host) &&
+  host !== '127.0.0.1' && host !== '0.0.0.0' ? host : null;
+const enderecoConfigurado = process.env.EXPO_PUBLIC_API_URL?.trim().replace(/\/+$/, '');
+
+export const enderecoBackend = Platform.OS === 'web'
   ? window.location.origin + '/api'
-  : process.env.EXPO_PUBLIC_API_URL ||
-    (Platform.OS === 'android' ? 'http://10.0.2.2:3000' : 'http://localhost:3000');
+  : enderecoConfigurado || (hostLocal ? `http://${hostLocal}:3000`
+    : Platform.OS === 'android' ? 'http://10.0.2.2:3000' : 'http://localhost:3000');
 
-export async function listarConsultas() {
-  const resposta = await fetch(`${endereco}/consultas`);
-  if (!resposta.ok) throw new Error('Falha ao buscar o histórico.');
-  return resposta.json();
+async function chamarBackend(caminho, opcoes = {}) {
+  const controle = new AbortController();
+  const tempo = setTimeout(() => controle.abort(), 10000);
+  try {
+    const resposta = await fetch(`${enderecoBackend}${caminho}`, {
+      ...opcoes, signal: controle.signal,
+    });
+    if (!resposta.ok) throw new Error(`Servidor respondeu HTTP ${resposta.status}.`);
+    return await resposta.json();
+  } finally {
+    clearTimeout(tempo);
+  }
 }
 
-export async function registrarConsulta(bairro, coordenadas) {
-  const resposta = await fetch(`${endereco}/consultas`, {
+export function mensagemBackend(erro) {
+  if (erro?.message?.startsWith('Servidor respondeu HTTP')) return erro.message;
+  return `Não foi possível acessar ${enderecoBackend}. Confira se o backend está em execução e o endereço está correto.`;
+}
+
+export function listarConsultas() {
+  return chamarBackend('/consultas');
+}
+
+export function registrarConsulta(bairro, coordenadas) {
+  return chamarBackend('/consultas', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
@@ -29,6 +53,4 @@ export async function registrarConsulta(bairro, coordenadas) {
       modo: coordenadas ? 'localizacao' : 'manual',
     }),
   });
-  if (!resposta.ok) throw new Error('Falha ao registrar a consulta.');
-  return resposta.json();
 }

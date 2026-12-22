@@ -4,7 +4,7 @@ Aplicativo simples para consultar o ranking de saneamento dos bairros do Recife 
 
 ## O que o aplicativo faz
 
-- Mostra os bairros de cada município em ordem de índice.
+- Mostra os bairros em ordem de índice no ranking geral da região.
 - Abre os detalhes de água, esgoto e lixo de um bairro.
 - Consulta a API do IBGE para mostrar os valores do município nos detalhes.
 - Com permissão, acompanha a localização enquanto a tela está aberta e procura o bairro nos limites do IBGE.
@@ -17,8 +17,10 @@ O projeto usa Expo SDK 58. Use o Expo Go compatível com SDK 58 e Node.js 22.13 
 
 1. Instale as dependências com `npm install`.
 2. Inicie o [backend](https://github.com/paywin/SaniRec-Back) seguindo o README dele.
-3. Copie `.env.example` para `.env` e troque o endereço pelo IP do computador na rede local, mantendo a porta do backend.
-4. Rode `npm start` e leia o QR code no Expo Go. O celular e o computador precisam estar na mesma rede.
+3. Rode `npx expo start --lan` e leia o QR code no Expo Go. O celular e o computador precisam estar na mesma rede.
+4. O aplicativo tenta usar o IP do computador informado pelo Expo para acessar a porta 3000.
+
+Se a conexão automática falhar, copie `.env.example` para `.env` e preencha `EXPO_PUBLIC_API_URL` com o endereço do computador, por exemplo `http://192.168.1.10:3000`. Troque o IP do exemplo pelo IP real. Reinicie o Expo com `npx expo start -c` depois de alterar o arquivo.
 
 Se o Expo Go mostrar uma versão antiga após atualizar o projeto, rode `npx expo start -c`.
 
@@ -30,7 +32,7 @@ A API de [Agregados do IBGE](https://servicodados.ibge.gov.br/api/docs/agregados
 
 Os percentuais usam os domicílios particulares permanentes ocupados como base. Água considera a rede geral como fonte principal. Esgoto soma rede geral ou pluvial e fossa séptica ou filtro ligado à rede. Lixo soma coleta no domicílio e depósito em caçamba do serviço de limpeza.
 
-O índice do aplicativo é a média simples desses três percentuais. Ele serve para comparação didática e não é um índice oficial do IBGE. A posição é calculada dentro de cada município. Empates no índice exibido são ordenados pelo nome. As faixas visuais do aplicativo são bom a partir de 80%, regular a partir de 60% e baixo abaixo de 60%.
+O índice do aplicativo é a média simples desses três percentuais. Ele serve para comparação didática e não é um índice oficial do IBGE. A posição é calculada entre todos os bairros da base. Ao filtrar um município, a posição continua sendo a geral. Empates no índice exibido são ordenados pelo nome e pelo código. As faixas visuais do aplicativo são bom a partir de 80%, regular a partir de 60% e baixo abaixo de 60%.
 
 A base incluída reúne 311 bairros de 12 municípios com dados e limites disponíveis. Moreno e Ilha de Itamaracá fazem parte da região considerada, mas não aparecem na base usada. Bairros sem dados numéricos ou sem limite correspondente também ficam fora do ranking. A identificação por coordenadas pode variar perto dos limites e depende da precisão do dispositivo.
 

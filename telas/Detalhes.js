@@ -26,7 +26,7 @@ export default function Detalhes({ route }) {
   return (
     <ScrollView style={estilos.tela} contentContainerStyle={estilos.conteudo}>
       <Text style={estilos.titulo}>{bairro.nome}</Text>
-      <Text style={estilos.texto}>{bairro.municipio} · {bairro.posicao}º lugar</Text>
+      <Text style={estilos.texto}>{bairro.municipio} · {bairro.posicao}º no ranking geral</Text>
       <Text style={{ color: nivel(bairro.indice).cor, fontSize: 19, fontWeight: 'bold' }}>
         Índice: {bairro.indice.toFixed(2)}%
       </Text>

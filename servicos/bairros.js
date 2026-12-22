@@ -3,15 +3,22 @@ import dados from '../dados/bairros.json';
 export const cidades = [...new Set(dados.map(item => item.municipio))]
   .sort((a, b) => a.localeCompare(b, 'pt-BR'));
 
+// A mesma posição geral é usada na lista, nos detalhes e na localização.
+const ranking = [...dados]
+  .sort((a, b) => b.indice - a.indice ||
+    a.nome.localeCompare(b.nome, 'pt-BR') || a.codigo.localeCompare(b.codigo))
+  .map((item, i) => ({ ...item, posicao: i + 1 }));
+
+export function rankingGeral() {
+  return ranking;
+}
+
 export function rankingDaCidade(cidade) {
-  return dados.filter(item => item.municipio === cidade)
-    .sort((a, b) => b.indice - a.indice || a.nome.localeCompare(b.nome, 'pt-BR'))
-    .map((item, i) => ({ ...item, posicao: i + 1 }));
+  return ranking.filter(item => item.municipio === cidade);
 }
 
 export function obterBairro(codigo) {
-  const bairro = dados.find(item => item.codigo === codigo);
-  return bairro ? rankingDaCidade(bairro.municipio).find(item => item.codigo === codigo) : null;
+  return ranking.find(item => item.codigo === codigo) || null;
 }
 
 function dentroDoAnel(longitude, latitude, anel) {
@@ -33,9 +40,7 @@ export function identificarBairro(latitude, longitude) {
     dentroDoAnel(longitude, latitude, aneis[0]) &&
     !aneis.slice(1).some(anel => dentroDoAnel(longitude, latitude, anel))
   ));
-  return bairro
-    ? rankingDaCidade(bairro.municipio).find(item => item.codigo === bairro.codigo)
-    : null;
+  return bairro ? obterBairro(bairro.codigo) : null;
 }
 
 export function nivel(indice) {

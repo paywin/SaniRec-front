@@ -1,14 +1,14 @@
 import React, { useCallback, useRef, useState } from 'react';
-import { Alert, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import * as LocalizacaoDispositivo from 'expo-location';
 import { identificarBairro, rankingDaCidade } from '../servicos/bairros';
-import { registrarConsulta } from '../servicos/api';
+import { mensagemBackend, registrarConsulta } from '../servicos/api';
 import Cidades from '../componentes/Cidades';
 import Botao from '../componentes/Botao';
 import { estilos } from '../estilos';
 
-export default function Localizacao() {
+export default function Localizacao({ navigation }) {
   const [coordenadas, setCoordenadas] = useState(null);
   const [atual, setAtual] = useState(null);
   const [buscando, setBuscando] = useState(false);
@@ -18,6 +18,7 @@ export default function Localizacao() {
   const [escolhido, setEscolhido] = useState(null);
   const [mensagem, setMensagem] = useState('');
   const [salvando, setSalvando] = useState(false);
+  const [erroSalvar, setErroSalvar] = useState('');
   const assinatura = useRef(null);
   const tentativa = useRef(0);
 
@@ -36,6 +37,7 @@ export default function Localizacao() {
 
   async function iniciar() {
     parar();
+    setErroSalvar('');
     const numero = tentativa.current;
     setManual(false);
     setAtual(null);
@@ -72,6 +74,7 @@ export default function Localizacao() {
 
   function abrirManual() {
     parar();
+    setErroSalvar('');
     setManual(true);
     setEscolhido(null);
     setBusca('');
@@ -82,11 +85,12 @@ export default function Localizacao() {
     const bairro = manual ? escolhido : atual;
     if (!bairro) return;
     setSalvando(true);
+    setErroSalvar('');
     try {
       await registrarConsulta(bairro, manual ? null : coordenadas);
-      Alert.alert('Consulta registrada', 'O registro foi salvo no histórico.');
-    } catch {
-      Alert.alert('Não foi possível salvar', 'Confira se o backend está aberto e se o endereço está correto.');
+      navigation.navigate('Histórico');
+    } catch (erro) {
+      setErroSalvar(mensagemBackend(erro));
     } finally {
       setSalvando(false);
     }
@@ -123,11 +127,12 @@ export default function Localizacao() {
         <View style={estilos.cartao}>
           <Text style={estilos.subtitulo}>{manual ? 'Bairro escolhido' : 'Bairro atual'}</Text>
           <Text style={estilos.texto}>{bairro.nome} · {bairro.municipio}</Text>
-          <Text style={estilos.texto}>{bairro.posicao}º lugar · {bairro.indice.toFixed(2)}%</Text>
+          <Text style={estilos.texto}>{bairro.posicao}º no ranking geral · {bairro.indice.toFixed(2)}%</Text>
           <Text style={estilos.menor}>
             {manual ? 'Será salvo sem coordenadas.' : 'Ao registrar, suas coordenadas serão enviadas ao backend.'}
           </Text>
           <Botao titulo={salvando ? 'Salvando...' : 'Registrar consulta'} aoPressionar={salvar} desativado={salvando} />
+          {!!erroSalvar && <Text style={estilos.texto}>{erroSalvar}</Text>}
           {manual && <Botao titulo="Trocar bairro" aoPressionar={() => setEscolhido(null)} />}
         </View>
       )}
